@@ -31,14 +31,12 @@ public class TransferService
     public Result<TransferResult, TransferError> TransferRingfencedAmount(RingfencedTransferRequest request)
     {
         (string accountFrom, string accountTo, decimal transferAmount, string? reference, string ringfenceReference) = request;
-        if (!_accountService.TransferFunds(accountFrom, accountTo, transferAmount))
-        {
-            return new TransferError.TransferNetworkFailure(ringfenceReference);
-        }
 
-        return new TransferResult(accountFrom, accountTo, transferAmount,
-            reference, ringfenceReference,
-            _accountService.GetAccountBalance(accountFrom),
-            _accountService.GetAccountBalance(accountTo));
+        return Result.Try<bool, TransferError>(() => _accountService.TransferFunds(accountFrom, accountTo, transferAmount),
+                _ => new TransferError.TransferNetworkFailure(ringfenceReference))
+            .Map(_ => new TransferResult(accountFrom, accountTo, transferAmount,
+                reference, ringfenceReference,
+                _accountService.GetAccountBalance(accountFrom),
+                _accountService.GetAccountBalance(accountTo)));
     }
 }
