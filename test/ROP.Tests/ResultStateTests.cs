@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
 
+#pragma warning disable ROP0002 // the tests deliberately create default results
+
 namespace EdCourtenay.ROP.Tests;
 
 public class ResultStateTests
