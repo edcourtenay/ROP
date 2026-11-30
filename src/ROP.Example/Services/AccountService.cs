@@ -6,7 +6,7 @@ public class AccountService
 {
     private readonly ConcurrentDictionary<string, decimal> _accounts = new();
 
-    public bool AccountExists(string accountId) => accountId is not ['7', ..];
+    public bool AccountExists(string accountId) => !string.IsNullOrWhiteSpace(accountId) && accountId is not ['7', ..];
 
     public decimal GetAccountBalance(string accountId) => _accounts.GetOrAdd(accountId, _ => 200m);
 

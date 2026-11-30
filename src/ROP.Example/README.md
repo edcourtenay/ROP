@@ -41,7 +41,7 @@ On failure it returns `400 Bad Request` with a `ProblemDetails` body describing 
 The whole transfer is expressed as a single composed function chain in `Program.cs`:
 
 ```csharp
-validationService.ValidateAccounts(request)
+validationService.ValidateRequest(request)
     .Tee(_ => app.Logger.LogInformation("Accounts validated"))
     .Bind(transferService.CheckSufficientFunds)
     .Bind(transferService.RingfenceSourceAmount)
@@ -56,7 +56,7 @@ Each step takes the previous `Result<TSuccess, TFailure>` and returns a new one:
 
 | Step | Method | What it does |
 | --- | --- | --- |
-| Validate accounts | `Tee` / `Bind` | Confirms both accounts exist (`ValidationService`) |
+| Validate request | `Tee` / `Bind` | Confirms both accounts exist and the amount is positive (`ValidationService`) |
 | Check sufficient funds | `Bind` | Rejects the transfer if the source balance is too low (`TransferService.CheckSufficientFunds`) |
 | Ringfence the amount | `Bind` | Reserves the funds and issues a ringfence reference (`TransferService.RingfenceSourceAmount`) |
 | Transfer the amount | `Bind` | Moves the funds between accounts (`TransferService.TransferRingfencedAmount`) |
@@ -69,7 +69,7 @@ The key idea: `Bind` short-circuits. Once any step returns a failure, subsequent
 ## Services
 
 - **`AccountService`** — an in-memory `ConcurrentDictionary` of accounts. Unseen accounts start with a balance of 200. It also hosts the magic-prefix behaviour described below.
-- **`ValidationService`** — validates the `AccountFrom` and `AccountTo` fields, returning `TransferError.AccountNotRecognised` for unknown accounts.
+- **`ValidationService`** — validates the `AccountFrom` and `AccountTo` fields and that `TransferAmount` is positive, returning `TransferError.AccountNotRecognised` for unknown accounts or `TransferError.InvalidTransferAmount` for a non-positive amount.
 - **`TransferService`** — checks funds, ringfences, and performs the transfer, mapping failures onto typed `TransferError` values.
 
 ## Magic account prefixes
@@ -103,13 +103,14 @@ Examples:
 
 → `400` with `"Network failure while attempting to fulfill ringfence <reference>"`.
 
-Note that validation failures win over later stages: if `accountFrom` starts with `7`, the pipeline never reaches the ringfence or transfer steps. The `InsufficientFunds` error can be triggered without any prefix by simply requesting a `transferAmount` greater than the source account's balance.
+Note that validation failures win over later stages: if `accountFrom` starts with `7`, the pipeline never reaches the ringfence or transfer steps. The `InsufficientFunds` error can be triggered without any prefix by simply requesting a `transferAmount` greater than the source account's balance, and a non-positive `transferAmount` fails validation with `InvalidTransferAmount`.
 
 ## Errors
 
 All failures are modelled as a closed hierarchy of discriminated-union-style records (`TransferError` in `Models/TransferError.cs`):
 
 - `AccountNotRecognised(AccountField, Account)`
+- `InvalidTransferAmount(Amount)`
 - `InsufficientFunds`
 - `RingfenceTimeout(Amount, Account)`
 - `TransferNetworkFailure(RingfenceReference)`

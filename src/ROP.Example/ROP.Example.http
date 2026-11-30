@@ -26,6 +26,19 @@ Content-Type: application/json
   "Reference": "{{ $random.uuid }}"
 }
 
+### Invalid amount
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "AccountFrom": "12345678",
+  "AccountTo": "12445690",
+  "TransferAmount": -56.0,
+  "Reference": "{{ $random.uuid }}"
+}
+
 ### Ringfence service timed out
 
 POST {{ROP_Example_HostAddress}}/api/transfer

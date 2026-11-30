@@ -22,9 +22,11 @@ public class TransferExampleTests : IClassFixture<WebApplicationFactory<Program>
     [Theory]
     [InlineData("7from", "7to", 10, "AccountFrom 7from not recognised")]
     [InlineData("1from", "7to", 10, "AccountTo 7to not recognised")]
+    [InlineData("1from", "2to", 0, "Transfer amount 0 must be greater than zero")]
+    [InlineData("1from", "2to", -10, "Transfer amount -10 must be greater than zero")]
     [InlineData("1from", "2to", 201, "Insufficient funds")]
     [InlineData("8from", "2to", 10, "Service timed out while attempting to ringfence 10 from account 8from")]
-    public async Task Endpoint_returns_existing_failure_messages(string from, string to, int amount, string message)
+    public async Task Endpoint_returns_expected_failure_messages(string from, string to, int amount, string message)
     {
         var client = CreateClient();
 
@@ -34,6 +36,21 @@ public class TransferExampleTests : IClassFixture<WebApplicationFactory<Program>
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
         problem.Should().NotBeNull();
         problem.Detail.Should().Be(message);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task Endpoint_rejects_a_missing_account(string? accountFrom)
+    {
+        var client = CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/transfer", new TransferRequest(accountFrom!, "2to", 10, null));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        problem.Should().NotBeNull();
+        problem.Detail.Should().StartWith("AccountFrom").And.EndWith("not recognised");
     }
 
     [Fact]
