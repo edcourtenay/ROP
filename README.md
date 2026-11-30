@@ -81,7 +81,7 @@ Its severity can be changed or the rule suppressed per project with `dotnet_diag
 
 - `src/ROP` — the result type and railway composition extensions.
 - `src/ROP.Analyzers` — the Roslyn analyzer enforcing distinct `Result` tracks, packed into the `ROP` package.
-- `src/ROP.Example` — an ASP.NET Core transfer API demonstrating validation, side effects, chaining and merging results into HTTP responses. Run it with `dotnet run --project src/ROP.Example`; see `requests.http` for sample requests.
+- `src/ROP.Example` — an ASP.NET Core transfer API demonstrating validation, side effects, chaining and merging results into HTTP responses. Run it with `dotnet run --project src/ROP.Example`; see `ROP.Example.http` for sample requests.
 - `test/ROP.Tests` — tests for the library.
 - `test/ROP.Example.Tests` — tests for the example application.
 - `test/ROP.Analyzers.Tests` — tests for the analyzer.

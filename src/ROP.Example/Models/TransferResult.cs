@@ -1,4 +1,4 @@
-﻿namespace EdCourtenay.ROP.Example.Models;
+namespace EdCourtenay.ROP.Example.Models;
 
 public record TransferResult(
     string FromAccount,

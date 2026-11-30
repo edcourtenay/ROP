@@ -1,0 +1,66 @@
+@ROP_Example_HostAddress = http://localhost:5171
+
+### Happy Path
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "AccountFrom": "12345678",
+  "AccountTo": "12445690",
+  "TransferAmount": 56.0,
+  "Reference": "{{ $random.uuid }}"
+}
+
+
+### Insufficient Funds
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+
+{
+  "AccountFrom": "12345678",
+  "AccountTo": "12445690",
+  "TransferAmount": 220.0,
+  "Reference": "{{ $random.uuid }}"
+}
+
+### Ringfence service timed out
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "AccountFrom": "82345678",
+  "AccountTo": "12445690",
+  "TransferAmount": 56.0,
+  "Reference": "{{ $random.uuid }}"
+}
+
+### Account not recognised
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "AccountFrom": "72345678",
+  "AccountTo": "12445690",
+  "TransferAmount": 56.0,
+  "Reference": "{{ $random.uuid }}"
+}
+
+### Network failure while attempting to fulfill ringfence
+
+POST {{ROP_Example_HostAddress}}/api/transfer
+Content-Type: application/json
+Accept: application/json
+
+{
+  "AccountFrom": "42345678",
+  "AccountTo": "12445690",
+  "TransferAmount": 56.0,
+  "Reference": "{{ $random.uuid }}"
+}
