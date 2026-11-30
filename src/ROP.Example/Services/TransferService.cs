@@ -24,7 +24,7 @@ public class TransferService
         {
             return new TransferError.RingfenceTimeout(request.TransferAmount, request.AccountFrom);
         }
-        
+
         return RingfencedTransferRequest.FromTransferRequest(request, Guid.NewGuid().ToString("N"));
     }
 

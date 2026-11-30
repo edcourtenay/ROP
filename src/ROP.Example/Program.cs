@@ -29,7 +29,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapPost("/api/transfer", (ValidationService validationService, TransferService transferService, [FromBody] TransferRequest request) => 
+app.MapPost("/api/transfer", (ValidationService validationService, TransferService transferService, [FromBody] TransferRequest request) =>
     validationService.ValidateAccounts(request)
     .Tee(_ => app.Logger.LogInformation("Accounts validated"))
     .Bind(transferService.CheckSufficientFunds)
@@ -39,7 +39,9 @@ app.MapPost("/api/transfer", (ValidationService validationService, TransferServi
     .Map(r => new TransferResponse(r.FromAccount, r.ToAccount, r.TransferAmount, r.RingfenceReference))
     .MapFailure(error => new ProblemDetails
     {
-        Title = "Transfer failed", Detail = error.ToString(), Status = StatusCodes.Status400BadRequest
+        Title = "Transfer failed",
+        Detail = error.ToString(),
+        Status = StatusCodes.Status400BadRequest
     })
     .Merge(Results.Ok, Results.BadRequest));
 
