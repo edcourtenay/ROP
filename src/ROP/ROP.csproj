@@ -18,6 +18,7 @@
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <AssemblyName>EdCourtenay.ROP</AssemblyName>
     <RootNamespace>EdCourtenay.ROP</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
