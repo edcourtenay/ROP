@@ -64,7 +64,19 @@ Each step takes the previous `Result<TSuccess, TFailure>` and returns a new one:
 | Shape the response | `Map` / `MapFailure` | Converts the domain result/error into HTTP-facing DTOs |
 | Finalise | `Merge` | Collapses success and failure branches into a single `IResult` |
 
-The key idea: `Bind` short-circuits. Once any step returns a failure, subsequent `Bind` steps are skipped and the failure flows straight through to `MapFailure`/`Merge`, so there is no nested `if`/`try` nesting anywhere.
+The key idea: `Bind` short-circuits. Once any step returns a failure, subsequent `Bind` steps are skipped and the failure flows straight through to `MapFailure`/`Merge`, so there is no nested `if`/`try` nesting anywhere. The one call that can throw — `AccountService.TransferFunds` — is converted inside its stage with `Result.Try`.
+
+### The Try stage
+
+`TransferRingfencedAmount` wraps the call to `AccountService.TransferFunds` with `Result.Try`, so a thrown exception joins the failure track instead of escaping the pipeline:
+
+```csharp
+return Result.Try<bool, TransferError>(() => _accountService.TransferFunds(accountFrom, accountTo, transferAmount),
+        _ => new TransferError.TransferNetworkFailure(ringfenceReference))
+    .Map(_ => new TransferResult(accountFrom, accountTo, transferAmount, ...));
+```
+
+The converter turns any thrown exception into a `TransferNetworkFailure`; on success, `Map` shapes the transfer outcome into a `TransferResult`. `Try` converts every exception except `OperationCanceledException`, which always propagates to the caller.
 
 ## Services
 
