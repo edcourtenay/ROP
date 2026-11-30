@@ -51,7 +51,7 @@ public class ExceptionPropagationTests
     {
         Result<int, string> result = 5;
 
-        Action handle = () => result.Handle(_ => throw new InvalidOperationException("boom"));
+        Action handle = () => result.Handle(_ => throw new InvalidOperationException("boom"), _ => { });
 
         handle.Should().ThrowExactly<InvalidOperationException>().WithMessage("boom");
     }
@@ -101,7 +101,7 @@ public class ExceptionPropagationTests
     {
         Result<int, string> result = 5;
 
-        Func<Task> handleAsync = () => result.HandleAsync(_ => Task.FromException(new InvalidOperationException("boom")));
+        Func<Task> handleAsync = () => result.HandleAsync(_ => Task.FromException(new InvalidOperationException("boom")), _ => Task.CompletedTask);
 
         await handleAsync.Should().ThrowExactlyAsync<InvalidOperationException>().WithMessage("boom");
     }
