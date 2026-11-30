@@ -1,0 +1,33 @@
+using System;
+
+namespace EdCourtenay.ROP;
+
+/// <summary>Wraps values and single-track functions as successful results.</summary>
+/// <remarks>Exceptions thrown by supplied functions propagate to the caller; they are not converted to failure results.</remarks>
+public static class LiftExtensions
+{
+    /// <summary>Wraps a value on the success track.</summary>
+    /// <typeparam name="TSuccess">The value's type.</typeparam>
+    /// <typeparam name="TFailure">The failure type of the result.</typeparam>
+    /// <param name="input">The value to wrap.</param>
+    /// <returns>A success result containing the input.</returns>
+    /// <example><code>Result&lt;int, string&gt; result = 5.Lift&lt;int, string&gt;();</code></example>
+    public static Result<TSuccess, TFailure> Lift<TSuccess, TFailure>(this TSuccess input)
+    {
+        return input.Switch<TSuccess, TSuccess, TFailure>(x => x);
+    }
+
+    /// <summary>Converts a single-track function into one that wraps each output as a success.</summary>
+    /// <typeparam name="TInput">The function's input type.</typeparam>
+    /// <typeparam name="TSuccess">The function's output and result success type.</typeparam>
+    /// <typeparam name="TFailure">The failure type of the result.</typeparam>
+    /// <param name="func">The single-track function to wrap.</param>
+    /// <returns>A function that returns a success result for each output.</returns>
+    /// <example><code>Func&lt;int, int&gt; doubleValue = x =&gt; x * 2;
+    /// var lifted = doubleValue.Lift&lt;int, int, string&gt;();
+    /// var result = lifted(5);</code></example>
+    public static Func<TInput, Result<TSuccess, TFailure>> Lift<TInput, TSuccess, TFailure>(this Func<TInput, TSuccess> func)
+    {
+        return input => func(input).Lift<TSuccess, TFailure>();
+    }
+}
