@@ -20,7 +20,8 @@ public class TransferExampleTests
 
         var result = controller.Post(new TransferRequest(from, to, amount, null));
 
-        result.Should().BeOfType<BadRequestObjectResult>().Which.Value.Should().Be(message);
+        var problem = result.Should().BeOfType<BadRequestObjectResult>().Which.Value.Should().BeOfType<ProblemDetails>().Which;
+        problem.Detail.Should().Be(message);
     }
 
     [Fact]
@@ -50,9 +51,14 @@ public class TransferExampleTests
         var success = controller.Post(new TransferRequest("1from", "2to", 10, null));
         var failure = controller.Post(new TransferRequest("4from", "2to", 10, null));
 
-        success.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeOfType<TransferResult>();
-        failure.Should().BeOfType<BadRequestObjectResult>().Which.Value.Should().BeOfType<string>()
-            .Which.Should().StartWith("Network failure while attempting to fulfill ringfence ");
+        var response = success.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeOfType<TransferResponse>().Which;
+        response.FromAccount.Should().Be("1from");
+        response.ToAccount.Should().Be("2to");
+        response.TransferAmount.Should().Be(10);
+        response.RingfenceReference.Should().NotBeNullOrEmpty();
+
+        var problem = failure.Should().BeOfType<BadRequestObjectResult>().Which.Value.Should().BeOfType<ProblemDetails>().Which;
+        problem.Detail.Should().StartWith("Network failure while attempting to fulfill ringfence ");
     }
 
     private static TransferController CreateController()
