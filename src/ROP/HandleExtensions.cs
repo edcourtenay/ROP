@@ -81,16 +81,16 @@ public static class HandleExtensions
     public static async Task HandleAsync<TSuccess, TFailure>(this Task<Result<TSuccess, TFailure>> twoTrackInput,
         Func<TSuccess, Task> onSuccess, Func<TFailure, Task>? onFailure = null)
     {
-        var result = await twoTrackInput;
+        var result = await twoTrackInput.ConfigureAwait(false);
         switch (result)
         {
             case TSuccess success:
-                await onSuccess(success);
+                await onSuccess(success).ConfigureAwait(false);
                 break;
             case TFailure failure:
                 if (onFailure is not null)
                 {
-                    await onFailure(failure);
+                    await onFailure(failure).ConfigureAwait(false);
                 }
                 break;
             default:

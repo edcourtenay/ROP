@@ -19,6 +19,8 @@ public class ResultTypeAnalyzerTests
 
         var diagnostic = diagnostics.Should().ContainSingle().Subject;
         diagnostic.Id.Should().Be(ResultTypeAnalyzer.DiagnosticId);
+        diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().Should().Contain("'Result<int, int>'");
     }
 
     [Fact]
@@ -35,6 +37,24 @@ public class ResultTypeAnalyzerTests
         var diagnostics = await Analyze("public class Result<T1, T2> { } public class C { public Result<int, int> M() => throw new System.Exception(); }");
 
         diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Reports_when_the_same_type_is_annotated_as_nullable()
+    {
+        var diagnostics = await Analyze("#nullable enable\npublic class C { public EdCourtenay.ROP.Result<string, string?> M() => throw new System.Exception(); }");
+
+        var diagnostic = diagnostics.Should().ContainSingle().Subject;
+        diagnostic.Id.Should().Be(ResultTypeAnalyzer.DiagnosticId);
+    }
+
+    [Fact]
+    public async Task Reports_when_the_type_is_used_inside_another_generic_type()
+    {
+        var diagnostics = await Analyze("public class C { public System.Collections.Generic.List<EdCourtenay.ROP.Result<int, int>> M() => throw new System.Exception(); }");
+
+        var diagnostic = diagnostics.Should().ContainSingle().Subject;
+        diagnostic.Id.Should().Be(ResultTypeAnalyzer.DiagnosticId);
     }
 
     private static async Task<ImmutableArray<Diagnostic>> Analyze(string source)

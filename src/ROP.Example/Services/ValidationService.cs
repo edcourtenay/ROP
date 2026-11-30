@@ -25,9 +25,17 @@ public class ValidationService
             : new TransferError.AccountNotRecognised("AccountTo", request.AccountTo);
     }
 
-    public Result<TransferRequest, TransferError> ValidateAccounts(TransferRequest request)
+    private Result<TransferRequest, TransferError> ValidateAmount(TransferRequest request)
+    {
+        return request.TransferAmount > 0
+            ? request
+            : new TransferError.InvalidTransferAmount(request.TransferAmount);
+    }
+
+    public Result<TransferRequest, TransferError> ValidateRequest(TransferRequest request)
     {
         return ValidateFromAccount(request)
-            .Bind(ValidateToAccount);
+            .Bind(ValidateToAccount)
+            .Bind(ValidateAmount);
     }
 }

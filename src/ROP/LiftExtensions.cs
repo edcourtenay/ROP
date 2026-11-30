@@ -19,6 +19,7 @@ public static class LiftExtensions
     }
 
     /// <summary>Converts a single-track function into one that wraps each output as a success.</summary>
+    /// <remarks>Equivalent to <c>Switch</c> on the same function; provided so the function form matches the value form.</remarks>
     /// <typeparam name="TInput">The function's input type.</typeparam>
     /// <typeparam name="TSuccess">The function's output and result success type.</typeparam>
     /// <typeparam name="TFailure">The failure type of the result.</typeparam>
@@ -44,7 +45,7 @@ public static class LiftExtensions
     /// </code></example>
     public static async Task<Result<TSuccess, TFailure>> LiftAsync<TSuccess, TFailure>(this Task<TSuccess> input)
     {
-        return (await input).Lift<TSuccess, TFailure>();
+        return (await input.ConfigureAwait(false)).Lift<TSuccess, TFailure>();
     }
 
     /// <summary>Converts an asynchronous single-track function into one that wraps each output as a success.</summary>

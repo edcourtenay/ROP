@@ -11,8 +11,8 @@ A `Result<TSuccess, TFailure>` carries a value on either the success or failure 
 The solution targets `net11.0`. Install a .NET SDK compatible with the version and roll-forward settings in `global.json`, then from the repository root run:
 
 ```shell
-dotnet build ROP.sln
-dotnet test ROP.sln
+dotnet build ROP.slnx
+dotnet test ROP.slnx
 ```
 
 Add the [EdCourtenay.ROP NuGet package](https://www.nuget.org/packages/EdCourtenay.ROP) to your project, or reference `src/ROP/ROP.csproj` directly, and import the `EdCourtenay.ROP` namespace:
@@ -67,6 +67,14 @@ For `7`, the result is `14`. For a value below `5`, `CheckMaximum` and `Map` are
 
 Every operation also has an overload for composing result-producing functions before supplying their input, and each asynchronous form is available over results, tasks and result-producing functions. These helpers do not convert thrown exceptions or task faults into failure values.
 
+### Invalid results
+
+A result must be created from one of its cases. A default-initialised value, a null reference, or a null value of a nullable value type belongs to neither track: `IsValid` reports `false` for it and every operation throws `ArgumentOutOfRangeException`.
+
+### Choosing track types
+
+The success and failure types must differ (`ROP0001` enforces this). Where one track type is implicitly convertible to the other, the most specific conversion wins: `Result<object, string> result = "text"` and `Result<long, int> result = 5` both select the failure track, so prefer unrelated types. The union stores its active case as an `object`, so value-type tracks are boxed.
+
 ### Analyzer
 
 The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFailure>` is used with the same type for both tracks, because a value would then be indistinguishable from an error:
@@ -75,7 +83,7 @@ The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFai
 Result<int, int> invalid = 1; // ROP0001
 ```
 
-Its severity can be changed or the rule suppressed per project with `dotnet_diagnostic.ROP0001.severity` in `.editorconfig`.
+The rule compares the track types for equality, so tracks with different but convertible types are not reported. Its severity can be changed or the rule suppressed per project with `dotnet_diagnostic.ROP0001.severity` in `.editorconfig`.
 
 ## Solution projects
 

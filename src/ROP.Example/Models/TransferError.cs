@@ -7,6 +7,11 @@ public closed record TransferError
         public override string ToString() => $"{AccountField} {Account} not recognised";
     }
 
+    public sealed record InvalidTransferAmount(decimal Amount) : TransferError
+    {
+        public override string ToString() => $"Transfer amount {Amount} must be greater than zero";
+    }
+
     public sealed record InsufficientFunds : TransferError
     {
         public override string ToString() => "Insufficient funds";

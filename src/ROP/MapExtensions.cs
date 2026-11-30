@@ -116,9 +116,10 @@ public static class MapExtensions
     public static async Task<Result<TSuccessOut, TFailure>> MapAsync<TSuccessIn, TSuccessOut, TFailure>(
         this Task<Result<TSuccessIn, TFailure>> twoTrackInput, Func<TSuccessIn, Task<TSuccessOut>> oneTrackFunction)
     {
-        return await twoTrackInput switch
+        var result = await twoTrackInput.ConfigureAwait(false);
+        return result switch
         {
-            TSuccessIn success => await oneTrackFunction(success),
+            TSuccessIn success => await oneTrackFunction(success).ConfigureAwait(false),
             TFailure failure => failure,
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
@@ -201,10 +202,11 @@ public static class MapExtensions
     public static async Task<Result<TSuccess, TFailureOut>> MapFailureAsync<TSuccess, TFailureIn, TFailureOut>(
         this Task<Result<TSuccess, TFailureIn>> twoTrackInput, Func<TFailureIn, Task<TFailureOut>> oneTrackFunction)
     {
-        return await twoTrackInput switch
+        var result = await twoTrackInput.ConfigureAwait(false);
+        return result switch
         {
             TSuccess success => success,
-            TFailureIn failure => await oneTrackFunction(failure),
+            TFailureIn failure => await oneTrackFunction(failure).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
     }

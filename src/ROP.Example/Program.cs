@@ -30,7 +30,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapPost("/api/transfer", (ValidationService validationService, TransferService transferService, [FromBody] TransferRequest request) =>
-    validationService.ValidateAccounts(request)
+    validationService.ValidateRequest(request)
     .Tee(_ => app.Logger.LogInformation("Accounts validated"))
     .Bind(transferService.CheckSufficientFunds)
     .Bind(transferService.RingfenceSourceAmount)
