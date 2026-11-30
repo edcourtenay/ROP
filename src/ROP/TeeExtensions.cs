@@ -35,16 +35,16 @@ public static class TeeExtensions
     /// <typeparam name="TInput">The input type of the composed function.</typeparam>
     /// <typeparam name="TSuccess">The success type.</typeparam>
     /// <typeparam name="TFailure">The failure type.</typeparam>
-    /// <param name="result">The result-producing function.</param>
+    /// <param name="twoTrackInputFunction">The result-producing function.</param>
     /// <param name="teeAction">The action invoked on success.</param>
     /// <returns>A function that performs the action and returns the original result.</returns>
     /// <example><code>Func&lt;int, Result&lt;int, string&gt;&gt; first = x =&gt; x;
     /// var pipeline = first.Tee(x =&gt; Console.WriteLine(x));
     /// var result = pipeline(5);</code></example>
-    public static Func<TInput, Result<TSuccess, TFailure>> Tee<TInput, TSuccess, TFailure>(this Func<TInput, Result<TSuccess, TFailure>> result,
+    public static Func<TInput, Result<TSuccess, TFailure>> Tee<TInput, TSuccess, TFailure>(this Func<TInput, Result<TSuccess, TFailure>> twoTrackInputFunction,
         Action<TSuccess> teeAction)
     {
-        return input => result(input).Tee(teeAction);
+        return input => twoTrackInputFunction(input).Tee(teeAction);
     }
 
     /// <summary>Performs an action on a failure and returns the original result.</summary>
@@ -75,16 +75,16 @@ public static class TeeExtensions
     /// <typeparam name="TInput">The input type of the composed function.</typeparam>
     /// <typeparam name="TSuccess">The success type.</typeparam>
     /// <typeparam name="TFailure">The failure type.</typeparam>
-    /// <param name="result">The result-producing function.</param>
+    /// <param name="twoTrackInputFunction">The result-producing function.</param>
     /// <param name="teeAction">The action invoked on failure.</param>
     /// <returns>A function that performs the action and returns the original result.</returns>
     /// <example><code>Func&lt;int, Result&lt;int, string&gt;&gt; first = x =&gt; x;
     /// var pipeline = first.TeeFailure(error =&gt; Console.WriteLine(error));
     /// var result = pipeline(5);</code></example>
-    public static Func<TInput, Result<TSuccess, TFailure>> TeeFailure<TInput, TSuccess, TFailure>(this Func<TInput, Result<TSuccess, TFailure>> result,
+    public static Func<TInput, Result<TSuccess, TFailure>> TeeFailure<TInput, TSuccess, TFailure>(this Func<TInput, Result<TSuccess, TFailure>> twoTrackInputFunction,
         Action<TFailure> teeAction)
     {
-        return input => result(input).TeeFailure(teeAction);
+        return input => twoTrackInputFunction(input).TeeFailure(teeAction);
     }
 
     /// <summary>Composes an asynchronous result-producing function with an asynchronous success-side action.</summary>

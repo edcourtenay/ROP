@@ -71,6 +71,10 @@ Every operation also has an overload for composing result-producing functions be
 
 A result must be created from one of its cases. A default-initialised value, a null reference, or a null value of a nullable value type belongs to neither track: `IsValid` reports `false` for it and every operation throws `ArgumentOutOfRangeException`.
 
+### Choosing track types
+
+The success and failure types must differ (`ROP0001` enforces this). Where one track type is implicitly convertible to the other, the most specific conversion wins: `Result<object, string> result = "text"` and `Result<long, int> result = 5` both select the failure track, so prefer unrelated types. The union stores its active case as an `object`, so value-type tracks are boxed.
+
 ### Analyzer
 
 The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFailure>` is used with the same type for both tracks, because a value would then be indistinguishable from an error:
@@ -79,7 +83,7 @@ The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFai
 Result<int, int> invalid = 1; // ROP0001
 ```
 
-Its severity can be changed or the rule suppressed per project with `dotnet_diagnostic.ROP0001.severity` in `.editorconfig`.
+The rule compares the track types for equality, so tracks with different but convertible types are not reported. Its severity can be changed or the rule suppressed per project with `dotnet_diagnostic.ROP0001.severity` in `.editorconfig`.
 
 ## Solution projects
 

@@ -19,6 +19,7 @@ public static class LiftExtensions
     }
 
     /// <summary>Converts a single-track function into one that wraps each output as a success.</summary>
+    /// <remarks>Equivalent to <c>Switch</c> on the same function; provided so the function form matches the value form.</remarks>
     /// <typeparam name="TInput">The function's input type.</typeparam>
     /// <typeparam name="TSuccess">The function's output and result success type.</typeparam>
     /// <typeparam name="TFailure">The failure type of the result.</typeparam>
