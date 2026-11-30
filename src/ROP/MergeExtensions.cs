@@ -84,10 +84,11 @@ public static class MergeExtensions
     public static async Task<TOutput> MergeAsync<TSuccess, TFailure, TOutput>(this Task<Result<TSuccess, TFailure>> twoTrackInput,
         Func<TSuccess, Task<TOutput>> successFunc, Func<TFailure, Task<TOutput>> failureFunc)
     {
-        return await twoTrackInput switch
+        var result = await twoTrackInput.ConfigureAwait(false);
+        return result switch
         {
-            TSuccess success => await successFunc(success),
-            TFailure failure => await failureFunc(failure),
+            TSuccess success => await successFunc(success).ConfigureAwait(false),
+            TFailure failure => await failureFunc(failure).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
     }

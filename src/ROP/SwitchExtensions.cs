@@ -47,7 +47,7 @@ public static class SwitchExtensions
     public static async Task<Result<TSuccess, TFailure>> SwitchAsync<TInput, TSuccess, TFailure>(
         this TInput input, Func<TInput, Task<TSuccess>> oneTrackFunction)
     {
-        return await oneTrackFunction(input);
+        return await oneTrackFunction(input).ConfigureAwait(false);
     }
 
     /// <summary>Converts an asynchronous single-track function into one that wraps its output as a success.</summary>

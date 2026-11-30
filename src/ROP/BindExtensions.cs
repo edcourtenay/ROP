@@ -249,9 +249,10 @@ public static class BindExtensions
     private static async Task<Result<TSuccessOut, TFailure>> WhenSuccessful<TSuccessIn, TSuccessOut, TFailure>(this Task<Result<TSuccessIn, TFailure>> twoTrackInput,
         Func<TSuccessIn, Task<Result<TSuccessOut, TFailure>>> func)
     {
-        return await twoTrackInput switch
+        var result = await twoTrackInput.ConfigureAwait(false);
+        return result switch
         {
-            TSuccessIn success => await func(success),
+            TSuccessIn success => await func(success).ConfigureAwait(false),
             TFailure failure => failure,
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
@@ -260,10 +261,11 @@ public static class BindExtensions
     private static async Task<Result<TSuccess, TFailureOut>> WhenFailed<TSuccess, TFailureIn, TFailureOut>(this Task<Result<TSuccess, TFailureIn>> twoTrackInput,
         Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> func)
     {
-        return await twoTrackInput switch
+        var result = await twoTrackInput.ConfigureAwait(false);
+        return result switch
         {
             TSuccess success => success,
-            TFailureIn failure => await func(failure),
+            TFailureIn failure => await func(failure).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
     }

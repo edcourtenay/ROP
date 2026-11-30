@@ -122,11 +122,11 @@ public static class TeeExtensions
     public static async Task<Result<TSuccess, TFailure>> TeeAsync<TSuccess, TFailure>(
         this Task<Result<TSuccess, TFailure>> twoTrackInput, Func<TSuccess, Task> teeAction)
     {
-        var result = await twoTrackInput;
+        var result = await twoTrackInput.ConfigureAwait(false);
         switch (result)
         {
             case TSuccess success:
-                await teeAction(success);
+                await teeAction(success).ConfigureAwait(false);
                 break;
             case TFailure:
                 break;
@@ -208,13 +208,13 @@ public static class TeeExtensions
     public static async Task<Result<TSuccess, TFailure>> TeeFailureAsync<TSuccess, TFailure>(
         this Task<Result<TSuccess, TFailure>> twoTrackInput, Func<TFailure, Task> teeAction)
     {
-        var result = await twoTrackInput;
+        var result = await twoTrackInput.ConfigureAwait(false);
         switch (result)
         {
             case TSuccess:
                 break;
             case TFailure failure:
-                await teeAction(failure);
+                await teeAction(failure).ConfigureAwait(false);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(twoTrackInput), result, null);
