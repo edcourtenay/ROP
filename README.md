@@ -67,6 +67,10 @@ For `7`, the result is `14`. For a value below `5`, `CheckMaximum` and `Map` are
 
 Every operation also has an overload for composing result-producing functions before supplying their input, and each asynchronous form is available over results, tasks and result-producing functions. These helpers do not convert thrown exceptions or task faults into failure values.
 
+### Invalid results
+
+A result must be created from one of its cases. A default-initialised value, a null reference, or a null value of a nullable value type belongs to neither track: `IsValid` reports `false` for it and every operation throws `ArgumentOutOfRangeException`.
+
 ### Analyzer
 
 The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFailure>` is used with the same type for both tracks, because a value would then be indistinguishable from an error:
