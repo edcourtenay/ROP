@@ -59,18 +59,30 @@ Each step takes the previous `Result<TSuccess, TFailure>` and returns a new one:
 | Validate request | `Tee` / `Bind` | Confirms both accounts exist and the amount is positive (`ValidationService`) |
 | Check sufficient funds | `Bind` | Rejects the transfer if the source balance is too low (`TransferService.CheckSufficientFunds`) |
 | Ringfence the amount | `Bind` | Reserves the funds and issues a ringfence reference (`TransferService.RingfenceSourceAmount`) |
-| Transfer the amount | `Bind` | Moves the funds between accounts (`TransferService.TransferRingfencedAmount`) |
+| Transfer the amount | `Bind` / `Try` | Moves the funds between accounts; a thrown service exception becomes `TransferNetworkFailure` via `Result.Try` (`TransferService.TransferRingfencedAmount`) |
 | Log outcomes | `Tee` / `TeeFailure` | Side effects that observe the success/failure value without changing it |
 | Shape the response | `Map` / `MapFailure` | Converts the domain result/error into HTTP-facing DTOs |
 | Finalise | `Merge` | Collapses success and failure branches into a single `IResult` |
 
-The key idea: `Bind` short-circuits. Once any step returns a failure, subsequent `Bind` steps are skipped and the failure flows straight through to `MapFailure`/`Merge`, so there is no nested `if`/`try` nesting anywhere.
+The key idea: `Bind` short-circuits. Once any step returns a failure, subsequent `Bind` steps are skipped and the failure flows straight through to `MapFailure`/`Merge`, so there is no nested `if`/`try` nesting anywhere. The one call that can throw — `AccountService.TransferFunds` — is converted inside its stage with `Result.Try`.
+
+### The Try stage
+
+`TransferRingfencedAmount` wraps the call to `AccountService.TransferFunds` with `Result.Try`, so a thrown exception joins the failure track instead of escaping the pipeline:
+
+```csharp
+return Result.Try<bool, TransferError>(() => _accountService.TransferFunds(accountFrom, accountTo, transferAmount),
+        _ => new TransferError.TransferNetworkFailure(ringfenceReference))
+    .Map(_ => new TransferResult(accountFrom, accountTo, transferAmount, ...));
+```
+
+The converter turns any thrown exception into a `TransferNetworkFailure`; on success, `Map` shapes the transfer outcome into a `TransferResult`. `Try` converts every exception except `OperationCanceledException`, which always propagates to the caller.
 
 ## Services
 
 - **`AccountService`** — an in-memory `ConcurrentDictionary` of accounts. Unseen accounts start with a balance of 200. It also hosts the magic-prefix behaviour described below.
 - **`ValidationService`** — validates the `AccountFrom` and `AccountTo` fields and that `TransferAmount` is positive, returning `TransferError.AccountNotRecognised` for unknown accounts or `TransferError.InvalidTransferAmount` for a non-positive amount.
-- **`TransferService`** — checks funds, ringfences, and performs the transfer, mapping failures onto typed `TransferError` values.
+- **`TransferService`** — checks funds, ringfences, and performs the transfer, mapping failures onto typed `TransferError` values. The transfer call is wrapped with `Result.Try`, so an exception thrown by the account service becomes a `TransferNetworkFailure`.
 
 ## Magic account prefixes
 
@@ -80,7 +92,7 @@ The first character of an account number deterministically triggers failure scen
 | --- | --- | --- |
 | `7` | Validation (`AccountService.AccountExists`) | Account reported as not recognised → `AccountNotRecognised` |
 | `8` | Ringfencing (`TransferService.RingfenceSourceAmount`) | Ringfence times out → `RingfenceTimeout` |
-| `4` | Transfer (`AccountService.TransferFunds`) | Network failure while fulfilling the ringfence → `TransferNetworkFailure` |
+| `4` | Transfer (`AccountService.TransferFunds`) | Throws `HttpRequestException`; `Result.Try` converts it → `TransferNetworkFailure` |
 | any other | — | Transfer succeeds (subject to a balance of 200 or more) |
 
 Examples:
@@ -114,3 +126,5 @@ All failures are modelled as a closed hierarchy of discriminated-union-style rec
 - `InsufficientFunds`
 - `RingfenceTimeout(Amount, Account)`
 - `TransferNetworkFailure(RingfenceReference)`
+
+`TransferRingfencedAmount` demonstrates `Result.Try`: an `HttpRequestException` thrown by `AccountService.TransferFunds` for the `4` prefix is converted into a `TransferNetworkFailure` instead of escaping the pipeline. Exceptions thrown by the other steps are not converted and propagate to the caller.

@@ -14,7 +14,7 @@ public class AccountService
     {
         if (fromAccountId is ['4', ..])
         {
-            return false;
+            throw new HttpRequestException("The transfer service is unavailable");
         }
 
         var fromBalance = GetAccountBalance(fromAccountId);
