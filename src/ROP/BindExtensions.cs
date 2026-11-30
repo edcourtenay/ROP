@@ -164,6 +164,88 @@ public static class BindExtensions
         return twoTrackInput.ToAsync().BindAsync(asyncSwitchFunction);
     }
 
+    /// <summary>Composes two asynchronous result-producing functions on the failure track.</summary>
+    /// <remarks>The returned function invokes <paramref name="left"/> when called. Its failure value is passed to
+    /// <paramref name="right"/>; a success is propagated without invoking <paramref name="right"/>.</remarks>
+    /// <typeparam name="TInput">The input type of the first function.</typeparam>
+    /// <typeparam name="TSuccess">The success type produced by the first function.</typeparam>
+    /// <typeparam name="TFailureIn">The failure type produced by the first function.</typeparam>
+    /// <typeparam name="TFailureOut">The failure type produced by the second function.</typeparam>
+    /// <param name="left">The asynchronous first function.</param>
+    /// <param name="right">The asynchronous function to invoke on failure.</param>
+    /// <returns>A function that produces the composed asynchronous result.</returns>
+    /// <example><code>
+    /// Func&lt;int, Task&lt;Result&lt;int, string&gt;&gt;&gt; first = _ =&gt; Task.FromResult&lt;Result&lt;int, string&gt;&gt;("invalid");
+    /// Func&lt;string, Task&lt;Result&lt;int, string&gt;&gt;&gt; recover = _ =&gt; Task.FromResult&lt;Result&lt;int, string&gt;&gt;(-1);
+    /// var result = await first.BindFailureAsync(recover)(1);
+    /// </code></example>
+    public static Func<TInput, Task<Result<TSuccess, TFailureOut>>> BindFailureAsync<TInput, TSuccess, TFailureIn, TFailureOut>(
+        this Func<TInput, Task<Result<TSuccess, TFailureIn>>> left, Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> right)
+    {
+        return input => left.Invoke(input).BindFailureAsync(right);
+    }
+
+    /// <summary>Asynchronously binds a task containing a result to another result-producing function on the failure track.</summary>
+    /// <remarks>After the input task completes, its failure value is passed to <paramref name="switchFunction"/>.
+    /// A success is propagated without invoking the function. Task faults and cancellation propagate to the returned task.</remarks>
+    /// <typeparam name="TSuccess">The success type.</typeparam>
+    /// <typeparam name="TFailureIn">The input failure type.</typeparam>
+    /// <typeparam name="TFailureOut">The function's failure type.</typeparam>
+    /// <param name="twoTrackInput">The task containing the input result.</param>
+    /// <param name="switchFunction">The asynchronous function to invoke on failure.</param>
+    /// <returns>A task containing the function's result or the propagated success.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The completed result matches neither the success nor failure type.</exception>
+    /// <example><code>
+    /// Task&lt;Result&lt;int, string&gt;&gt; input = Task.FromResult&lt;Result&lt;int, string&gt;&gt;("invalid");
+    /// var result = await input.BindFailureAsync(_ =&gt; Task.FromResult&lt;Result&lt;int, string&gt;&gt;(-1));
+    /// </code></example>
+    public static Task<Result<TSuccess, TFailureOut>> BindFailureAsync<TSuccess, TFailureIn, TFailureOut>(
+        this Task<Result<TSuccess, TFailureIn>> twoTrackInput, Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> switchFunction)
+    {
+        return twoTrackInput.WhenFailed(switchFunction);
+    }
+
+    /// <summary>Composes a synchronous result-producing function with an asynchronous operation on the failure track.</summary>
+    /// <remarks>The returned function invokes <paramref name="left"/> synchronously when called. Its failure value
+    /// is passed to <paramref name="right"/>; a success is propagated without invoking <paramref name="right"/>.</remarks>
+    /// <typeparam name="TInput">The input type of the first function.</typeparam>
+    /// <typeparam name="TSuccess">The success type produced by the first function.</typeparam>
+    /// <typeparam name="TFailureIn">The failure type produced by the first function.</typeparam>
+    /// <typeparam name="TFailureOut">The failure type produced by the second function.</typeparam>
+    /// <param name="left">The synchronous first function.</param>
+    /// <param name="right">The asynchronous function to invoke on failure.</param>
+    /// <returns>A function that produces the composed asynchronous result.</returns>
+    /// <example><code>
+    /// Func&lt;int, Result&lt;int, string&gt;&gt; first = _ =&gt; "invalid";
+    /// Func&lt;string, Task&lt;Result&lt;int, string&gt;&gt;&gt; recover = _ =&gt; Task.FromResult&lt;Result&lt;int, string&gt;&gt;(-1);
+    /// var result = await first.BindFailureAsync(recover)(1);
+    /// </code></example>
+    public static Func<TInput, Task<Result<TSuccess, TFailureOut>>> BindFailureAsync<TInput, TSuccess, TFailureIn, TFailureOut>(
+        this Func<TInput, Result<TSuccess, TFailureIn>> left, Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> right)
+    {
+        return input => left.Invoke(input).BindFailureAsync(right);
+    }
+
+    /// <summary>Asynchronously binds a result to another result-producing function on the failure track.</summary>
+    /// <remarks>The failure value is passed to <paramref name="asyncSwitchFunction"/>; a success is propagated
+    /// without invoking it. Faults and cancellation from the function's task propagate to the returned task.</remarks>
+    /// <typeparam name="TSuccess">The success type.</typeparam>
+    /// <typeparam name="TFailureIn">The input failure type.</typeparam>
+    /// <typeparam name="TFailureOut">The function's failure type.</typeparam>
+    /// <param name="twoTrackInput">The input result.</param>
+    /// <param name="asyncSwitchFunction">The asynchronous function to invoke on failure.</param>
+    /// <returns>A task containing the function's result or the propagated success.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The input result matches neither the success nor failure type.</exception>
+    /// <example><code>
+    /// Result&lt;int, string&gt; input = "invalid";
+    /// var result = await input.BindFailureAsync(_ =&gt; Task.FromResult&lt;Result&lt;int, string&gt;&gt;(-1));
+    /// </code></example>
+    public static Task<Result<TSuccess, TFailureOut>> BindFailureAsync<TSuccess, TFailureIn, TFailureOut>(
+        this Result<TSuccess, TFailureIn> twoTrackInput, Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> asyncSwitchFunction)
+    {
+        return twoTrackInput.ToAsync().BindFailureAsync(asyncSwitchFunction);
+    }
+
     private static async Task<Result<TSuccessOut, TFailure>> WhenSuccessful<TSuccessIn, TSuccessOut, TFailure>(this Task<Result<TSuccessIn, TFailure>> twoTrackInput,
         Func<TSuccessIn, Task<Result<TSuccessOut, TFailure>>> func)
     {
@@ -171,6 +253,17 @@ public static class BindExtensions
         {
             TSuccessIn success => await func(success),
             TFailure failure => failure,
+            _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
+        };
+    }
+
+    private static async Task<Result<TSuccess, TFailureOut>> WhenFailed<TSuccess, TFailureIn, TFailureOut>(this Task<Result<TSuccess, TFailureIn>> twoTrackInput,
+        Func<TFailureIn, Task<Result<TSuccess, TFailureOut>>> func)
+    {
+        return await twoTrackInput switch
+        {
+            TSuccess success => success,
+            TFailureIn failure => await func(failure),
             _ => throw new ArgumentOutOfRangeException(nameof(twoTrackInput))
         };
     }
