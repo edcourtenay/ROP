@@ -62,11 +62,13 @@ For `7`, the result is `14`. For a value below `5`, `CheckMaximum` and `Map` are
 - `MapFailure` transforms a failure value; `BindFailure` chains a failure to an operation that may replace the failure or recover to a success. Both may change the failure type.
 - `Lift` wraps a value as a success; `Switch` applies a function and wraps its output as a success.
 - `Tee` and `TeeFailure` perform side effects on the respective track and return the original result.
-- `Handle` invokes an action for the applicable track; its failure action is optional. `Merge` maps both tracks to a common output type.
+- `Handle` invokes an action for the applicable track; both actions are required. Use `Tee` and `TeeFailure` for single-track side effects. `Merge` maps both tracks to a common output type.
 - `Try` runs a function and converts a thrown exception into a failure via a converter; `TryBind` wraps a result-producing function the same way, and `TryAsync` and `TryBindAsync` do the same for asynchronous functions. `OperationCanceledException` is never converted and propagates.
 - Every operation also has an asynchronous form — `BindAsync`, `BindFailureAsync`, `MapAsync`, `MapFailureAsync`, `TeeAsync`, `TeeFailureAsync`, `LiftAsync`, `SwitchAsync`, `HandleAsync` and `MergeAsync` — accepting asynchronous continuations. `ToAsync` wraps a synchronous result or result-producing function in a task.
 
 Every operation also has an overload for composing result-producing functions before supplying their input, and each asynchronous form is available over results, tasks and result-producing functions. Apart from `Try` and `TryBind`, these helpers do not convert thrown exceptions or task faults into failure values.
+
+**Migrating from 1.x:** `Handle` and `HandleAsync` require both track actions. Calls that omitted the failure action should use `Tee`/`TeeFailure` (or `TeeAsync`/`TeeFailureAsync`) for single-track side effects, or pass an explicit failure action.
 
 ### Invalid results
 

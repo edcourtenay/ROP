@@ -28,14 +28,6 @@ public class HandleTests
     }
 
     [Fact]
-    public void Handle_should_not_throw_when_failure_action_is_omitted()
-    {
-        Result<int, string> result = "boom";
-
-        result.Handle(_ => throw new Exception("Expected failure"));
-    }
-
-    [Fact]
     public void Functional_handle_should_invoke_appropriate_action()
     {
         var observed = string.Empty;
@@ -66,14 +58,6 @@ public class HandleTests
         await result.HandleAsync(_ => throw new Exception("Expected failure"), failure => Task.Run(() => observed = failure));
 
         observed.Should().Be("boom");
-    }
-
-    [Fact]
-    public async Task Asynchronous_handle_should_not_throw_when_failure_action_is_omitted()
-    {
-        Result<int, string> result = "boom";
-
-        await result.HandleAsync(_ => throw new Exception("Expected failure"));
     }
 
     [Fact]
