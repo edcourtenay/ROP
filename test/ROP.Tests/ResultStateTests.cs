@@ -47,6 +47,30 @@ public class ResultStateTests
     }
 
     [Fact]
+    public void ToString_should_describe_a_success()
+    {
+        Result<int, string> result = 5;
+
+        result.ToString().Should().Be("Success: 5");
+    }
+
+    [Fact]
+    public void ToString_should_describe_a_failure()
+    {
+        Result<int, string> result = "boom";
+
+        result.ToString().Should().Be("Failure: boom");
+    }
+
+    [Fact]
+    public void ToString_should_describe_an_uninitialised_result()
+    {
+        var result = default(Result<int, string>);
+
+        result.ToString().Should().Be("(uninitialised)");
+    }
+
+    [Fact]
     public void Operations_should_throw_for_a_default_result()
     {
         var result = default(Result<int, string>);

@@ -10,4 +10,12 @@ public union Result<TSuccess, TFailure>(TSuccess, TFailure)
 {
     /// <summary>Whether the result was created from one of its two cases.</summary>
     public bool IsValid => Value is not null;
+
+    /// <summary>Returns the success value, the failure value, or a marker for an uninitialised result.</summary>
+    public override string ToString() => Value switch
+    {
+        TSuccess success => $"Success: {success}",
+        TFailure failure => $"Failure: {failure}",
+        _ => "(uninitialised)"
+    };
 }
