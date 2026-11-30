@@ -11,8 +11,8 @@ A `Result<TSuccess, TFailure>` carries a value on either the success or failure 
 The solution targets `net11.0`. Install a .NET SDK compatible with the version and roll-forward settings in `global.json`, then from the repository root run:
 
 ```shell
-dotnet build ROP.sln
-dotnet test ROP.sln
+dotnet build ROP.slnx
+dotnet test ROP.slnx
 ```
 
 Add the [EdCourtenay.ROP NuGet package](https://www.nuget.org/packages/EdCourtenay.ROP) to your project, or reference `src/ROP/ROP.csproj` directly, and import the `EdCourtenay.ROP` namespace:
