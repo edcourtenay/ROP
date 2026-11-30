@@ -15,10 +15,6 @@ public sealed class ResultTypeAnalyzer : DiagnosticAnalyzer
     /// <summary>The identifier of the diagnostic reported by this analyzer.</summary>
     public const string DiagnosticId = "ROP0001";
 
-    private const string ResultTypeName = "Result";
-    private const string ResultNamespace = "EdCourtenay.ROP";
-    private const string ResultMetadataName = "Result`2";
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Result success and failure types must differ",
@@ -43,16 +39,13 @@ public sealed class ResultTypeAnalyzer : DiagnosticAnalyzer
     {
         var genericName = (GenericNameSyntax)context.Node;
 
-        if (genericName.Identifier.ValueText != ResultTypeName
+        if (genericName.Identifier.ValueText != ResultTypeSymbols.TypeName
             || genericName.TypeArgumentList.Arguments.Count != 2)
         {
             return;
         }
 
-        if (context.SemanticModel.GetSymbolInfo(genericName, context.CancellationToken).Symbol is not INamedTypeSymbol resultType
-            || resultType.MetadataName != ResultMetadataName
-            || resultType.ContainingNamespace?.ToDisplayString() != ResultNamespace
-            || resultType.TypeArguments.Length != 2)
+        if (ResultTypeSymbols.GetResultType(context.SemanticModel.GetSymbolInfo(genericName, context.CancellationToken).Symbol) is not { } resultType)
         {
             return;
         }

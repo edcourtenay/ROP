@@ -74,17 +74,21 @@ A result must be created from one of its cases. A default-initialised value, a n
 
 ### Choosing track types
 
-The success and failure types must differ (`ROP0001` enforces this). Where one track type is implicitly convertible to the other, the most specific conversion wins: `Result<object, string> result = "text"` and `Result<long, int> result = 5` both select the failure track, so prefer unrelated types. The union stores its active case as an `object`, so value-type tracks are boxed.
+The success and failure types must differ (`ROP0001` enforces this). Where one track type is implicitly convertible to the other (`ROP0003` warns), the most specific conversion wins: `Result<object, string> result = "text"` and `Result<long, int> result = 5` both select the failure track, so prefer unrelated types. The union stores its active case as an `object`, so value-type tracks are boxed.
 
 ### Analyzer
 
-The package ships an analyzer that reports `ROP0001` when `Result<TSuccess, TFailure>` is used with the same type for both tracks, because a value would then be indistinguishable from an error:
+The package ships an analyzer with three rules:
+
+- `ROP0001` (**error**) — `Result<TSuccess, TFailure>` uses the same type for both tracks, so a value cannot be told apart from an error.
+- `ROP0002` (**warning**) — a result is default-initialised with `default`, `default(Result<,>)`, `new Result<,>()` or `new()`, creating a value that matches neither track.
+- `ROP0003` (**warning**) — one track type is implicitly convertible to the other, so a value can silently bind to the more specific track.
 
 ```csharp
 Result<int, int> invalid = 1; // ROP0001
 ```
 
-The rule compares the track types for equality, so tracks with different but convertible types are not reported. Its severity can be changed or the rule suppressed per project with `dotnet_diagnostic.ROP0001.severity` in `.editorconfig`.
+Each rule's severity can be changed or the rule suppressed per project with `dotnet_diagnostic.<rule>.severity` in `.editorconfig`, for example `dotnet_diagnostic.ROP0002.severity = error`.
 
 ## Solution projects
 
