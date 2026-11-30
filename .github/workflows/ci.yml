@@ -26,11 +26,14 @@ jobs:
       - name: Restore
         run: dotnet restore ROP.slnx
 
+      - name: Verify formatting
+        run: dotnet format ROP.slnx --verify-no-changes --no-restore
+
       - name: Build
-        run: dotnet build ROP.slnx --configuration Release --no-restore
+        run: dotnet build ROP.slnx --configuration Release --no-restore -p:ContinuousIntegrationBuild=true
 
       - name: Test
-        run: dotnet test ROP.slnx --configuration Release --no-build
+        run: dotnet test ROP.slnx --configuration Release --no-build --no-restore
 
       - name: Pack
         run: dotnet pack src/ROP/ROP.csproj --configuration Release --no-build --output ./artifacts
