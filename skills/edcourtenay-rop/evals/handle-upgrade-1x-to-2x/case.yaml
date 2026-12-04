@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: handle-upgrade-1x-to-2x
+expected_outcome: |
+  Explains that Handle/HandleAsync in 2.x require both track actions and that the single-action
+  call from 1.x no longer compiles. Recommends Tee (or TeeAsync) for a success-side side effect,
+  or passing an explicit failure action — not simply deleting the failure case.

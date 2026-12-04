@@ -26,6 +26,16 @@
     <None Include="ROP.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!-- The agent skill ships in the package for agent tooling and for the self-installing target
+       below. The skill folder in the repository also carries its eval cases, which are not
+       packed. Keep the file list in build\EdCourtenay.ROP.targets in sync with references\**. -->
+  <ItemGroup>
+    <None Include="..\..\skills\edcourtenay-rop\SKILL.md" Pack="true" PackagePath="skills/edcourtenay-rop/SKILL.md" Visible="false" />
+    <None Include="..\..\skills\edcourtenay-rop\skill.gitignore" Pack="true" PackagePath="skills/edcourtenay-rop/.gitignore" Visible="false" />
+    <None Include="..\..\skills\edcourtenay-rop\references\**\*" Pack="true" PackagePath="skills/edcourtenay-rop/references/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    <None Include="build\EdCourtenay.ROP.targets" Pack="true" PackagePath="build/EdCourtenay.ROP.targets" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
     <PackageReference Include="MinVer" PrivateAssets="all" />

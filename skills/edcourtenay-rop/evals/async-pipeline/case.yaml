@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: async-pipeline
+expected_outcome: |
+  The pipeline composes the synchronous result with async steps using BindAsync (and the final
+  call is awaited), or an equivalent correct async composition — not blocking with .Result/.Wait()
+  and not wrapping everything in Task.FromResult. Types line up: Result -> BindAsync -> Task ->
+  BindAsync -> Task.

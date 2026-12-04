@@ -1,0 +1,89 @@
+<Project>
+
+  <!--
+    Installs the EdCourtenay.ROP agent skill into the consuming repository, so that coding
+    agents working in it read guidance which matches the installed package version.
+
+    This file ships in build/ rather than buildTransitive/, so it only runs in projects which
+    reference the package directly.
+
+    Every guard below is a Condition rather than ContinueOnError. A skipped Condition produces no
+    diagnostics, where ContinueOnError turns a failure into a warning, and consumers building with
+    warnings as errors would then fail. The copy itself cannot be guarded that way: if the
+    destination cannot be written, for example in a read-only source tree on a CI system which is
+    not detected below, the build fails with MSB3021, and the fix is to opt out.
+
+    To opt out, set either property in the project or Directory.Build.props:
+      <EdCourtenayROPAgentSkill>false</EdCourtenayROPAgentSkill>          (this package only)
+      <EnableEmbeddedAgentSkills>false</EnableEmbeddedAgentSkills>        (every package that honours it)
+
+    To choose where it is installed, declare EdCourtenayROPAgentSkillDestination items, each a
+    skills directory relative to the repository root. Declaring any replaces the defaults.
+
+    The file list below is kept in sync with the skill's packaged content by hand: the skill
+    folder is skills/edcourtenay-rop in the ROP repository. Add a line here when adding a
+    reference document, or the new file will be packed but not installed.
+  -->
+
+  <PropertyGroup>
+    <_EdCourtenayROPSkillSource>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'skills', 'edcourtenay-rop'))</_EdCourtenayROPSkillSource>
+
+    <!-- The repository root is the nearest directory above the project containing .git. In a
+         normal checkout .git is a directory, found through .git/HEAD. In a worktree or a
+         submodule it is a file. If both exist, the longer (nearer) path wins. -->
+    <_EdCourtenayROPGitDirRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', '.git/HEAD'))</_EdCourtenayROPGitDirRoot>
+    <_EdCourtenayROPGitFileRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', '.git'))</_EdCourtenayROPGitFileRoot>
+    <_EdCourtenayROPRepoRoot>$(_EdCourtenayROPGitDirRoot)</_EdCourtenayROPRepoRoot>
+    <_EdCourtenayROPRepoRoot Condition="'$(_EdCourtenayROPGitFileRoot)' != '' and $(_EdCourtenayROPGitFileRoot.Length) &gt; $(_EdCourtenayROPGitDirRoot.Length)">$(_EdCourtenayROPGitFileRoot)</_EdCourtenayROPRepoRoot>
+
+    <!-- A home directory kept in git (for dotfiles) is not a repository root for this purpose:
+         ~/.claude/skills is where Claude Code looks for skills which apply to every project. -->
+    <_EdCourtenayROPRepoRootIsHome>false</_EdCourtenayROPRepoRootIsHome>
+    <_EdCourtenayROPRepoRootIsHome Condition="'$(_EdCourtenayROPRepoRoot)' != '' and '$(HOME)' != '' and '$([MSBuild]::NormalizeDirectory($(_EdCourtenayROPRepoRoot)))' == '$([MSBuild]::NormalizeDirectory($(HOME)))'">true</_EdCourtenayROPRepoRootIsHome>
+    <_EdCourtenayROPRepoRootIsHome Condition="'$(_EdCourtenayROPRepoRoot)' != '' and '$(USERPROFILE)' != '' and '$([MSBuild]::NormalizeDirectory($(_EdCourtenayROPRepoRoot)))' == '$([MSBuild]::NormalizeDirectory($(USERPROFILE)))'">true</_EdCourtenayROPRepoRootIsHome>
+
+    <!-- A project with several target frameworks runs one inner build per framework, often in
+         parallel, and each would copy the same files at the same moment. Only the build for the
+         first framework listed copies them. -->
+    <_EdCourtenayROPFirstTargetFramework Condition="'$(TargetFrameworks)' != ''">$(TargetFrameworks.Split(';')[0].Trim())</_EdCourtenayROPFirstTargetFramework>
+  </PropertyGroup>
+
+  <Target Name="_EdCourtenayROPInstallAgentSkill"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(EdCourtenayROPAgentSkill)' != 'false' and '$(EnableEmbeddedAgentSkills)' != 'false' and '$(DesignTimeBuild)' != 'true' and '$(_EdCourtenayROPRepoRoot)' != '' and '$(_EdCourtenayROPRepoRootIsHome)' != 'true' and Exists('$(_EdCourtenayROPSkillSource)SKILL.md')">
+
+    <!-- Nothing reads the skill during a CI build, so it is never installed there. This is worked
+         out here rather than when this file is imported, so that a ContinuousIntegrationBuild set
+         in the consumer's Directory.Build.targets, which is imported later, is seen. It is a
+         heuristic and will not recognise every CI system. -->
+    <PropertyGroup>
+      <_EdCourtenayROPInstall>true</_EdCourtenayROPInstall>
+      <_EdCourtenayROPInstall Condition="'$(ContinuousIntegrationBuild)' == 'true' or '$(CI)' == 'true' or '$(CI)' == '1' or '$(GITHUB_ACTIONS)' == 'true' or '$(TF_BUILD)' == 'true' or '$(GITLAB_CI)' == 'true'">false</_EdCourtenayROPInstall>
+      <_EdCourtenayROPInstall Condition="'$(_EdCourtenayROPFirstTargetFramework)' != '' and '$(TargetFramework)' != '$(_EdCourtenayROPFirstTargetFramework)'">false</_EdCourtenayROPInstall>
+    </PropertyGroup>
+
+    <!-- Defaults are added here rather than at evaluation time, because this file is imported
+         after the consumer's project body: a Remove there would run before these were added. -->
+    <ItemGroup Condition="'@(EdCourtenayROPAgentSkillDestination)' == ''">
+      <EdCourtenayROPAgentSkillDestination Include=".agents/skills" />
+      <EdCourtenayROPAgentSkillDestination Include=".claude/skills" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_EdCourtenayROPSkillFile Include="@(EdCourtenayROPAgentSkillDestination->'$(_EdCourtenayROPRepoRoot)/%(Identity)/edcourtenay-rop/SKILL.md')"
+                                Source="$(_EdCourtenayROPSkillSource)SKILL.md" />
+      <_EdCourtenayROPSkillFile Include="@(EdCourtenayROPAgentSkillDestination->'$(_EdCourtenayROPRepoRoot)/%(Identity)/edcourtenay-rop/.gitignore')"
+                                Source="$(_EdCourtenayROPSkillSource).gitignore" />
+      <_EdCourtenayROPSkillFile Include="@(EdCourtenayROPAgentSkillDestination->'$(_EdCourtenayROPRepoRoot)/%(Identity)/edcourtenay-rop/references/api.md')"
+                                Source="$(_EdCourtenayROPSkillSource)references/api.md" />
+    </ItemGroup>
+
+    <!-- A plain copy: hardlink and symlink options would tie the consumer's file to the NuGet
+         package cache, so editing it would change the cache (dotnet/msbuild#8273). -->
+    <Copy SourceFiles="@(_EdCourtenayROPSkillFile->'%(Source)')"
+          DestinationFiles="@(_EdCourtenayROPSkillFile)"
+          SkipUnchangedFiles="true"
+          Condition="'$(_EdCourtenayROPInstall)' == 'true'" />
+  </Target>
+
+</Project>

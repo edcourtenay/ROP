@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: exception-escapes-pipeline
+expected_outcome: |
+  The fix converts the throwing bank call into a failure value using Result.Try, TryBind, or their
+  async forms — with a converter that produces the pipeline's TransferError type — rather than
+  wrapping the whole pipeline in a try/catch. The result stays on the failure track and the pipeline
+  keeps working.

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: converter-typing
+expected_outcome: |
+  Explains that the inline converter lambda infers the derived case type as the failure type, so
+  the result does not convert to the pipeline's Result<..., PaymentError>. Fixes it while keeping
+  the hierarchy — a named converter typed to return the base error, a cast, or explicit type
+  arguments — and the fixed code compiles against EdCourtenay.ROP 2.0.0 on net11.0.

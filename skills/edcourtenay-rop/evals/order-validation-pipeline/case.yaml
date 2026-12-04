@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: order-validation-pipeline
+expected_outcome: |
+  Validation steps return Result<Order, OrderError>-style values and compose with Bind so the
+  first failure short-circuits the rest. Errors are distinct typed cases (e.g. a closed record
+  hierarchy), not strings or exceptions. The caller sees the failure value. Code targets the
+  EdCourtenay.ROP API correctly and would compile on net11.0.

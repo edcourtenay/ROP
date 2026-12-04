@@ -44,3 +44,14 @@ jobs:
             echo "::error::The analyzer is missing from the package"
             exit 1
           fi
+
+      - name: Verify the agent skill is packaged
+        run: |
+          if ! unzip -l artifacts/*.nupkg | grep -q "skills/edcourtenay-rop/SKILL.md"; then
+            echo "::error::The agent skill is missing from the package"
+            exit 1
+          fi
+          if ! unzip -l artifacts/*.nupkg | grep -q "build/EdCourtenay.ROP.targets"; then
+            echo "::error::The agent skill install target is missing from the package"
+            exit 1
+          fi

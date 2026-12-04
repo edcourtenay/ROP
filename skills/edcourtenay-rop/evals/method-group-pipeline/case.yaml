@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: method-group-pipeline
+expected_outcome: |
+  Explains that extension methods such as BindAsync cannot be invoked directly on a method group —
+  the receiver must be a delegate value — and shows the fix of assigning the method to a Func<...>
+  variable before composing. The fixed code compiles against EdCourtenay.ROP 2.0.0 on net11.0.

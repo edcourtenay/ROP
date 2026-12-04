@@ -92,9 +92,14 @@ Result<int, int> invalid = 1; // ROP0001
 
 Each rule's severity can be changed or the rule suppressed per project with `dotnet_diagnostic.<rule>.severity` in `.editorconfig`, for example `dotnet_diagnostic.ROP0002.severity = error`.
 
+### Agent skill
+
+The package ships an [agent skill](https://agentskills.io) at `skills/edcourtenay-rop` so coding agents can use the library correctly. Skill tooling that reads packages — `dotnet-package-skills`, `nuget-skills`, `agentskills-cli` — can install it into a repository. Alternatively, building a project that references the package copies the skill into `.agents/skills/edcourtenay-rop` and `.claude/skills/edcourtenay-rop` automatically. Opt out with `<EdCourtenayROPAgentSkill>false</EdCourtenayROPAgentSkill>` (or the shared `<EnableEmbeddedAgentSkills>false</EnableEmbeddedAgentSkills>`), and choose destinations with `EdCourtenayROPAgentSkillDestination` items.
+
 ## Solution projects
 
 - `src/ROP` — the result type and railway composition extensions.
+- `skills/edcourtenay-rop` — the agent skill shipped inside the package (its eval cases are kept here too; they are not packed).
 - `src/ROP.Analyzers` — the Roslyn analyzer enforcing distinct `Result` tracks, packed into the `ROP` package.
 - `src/ROP.Example` — an ASP.NET Core transfer API demonstrating validation, side effects, chaining, exception handling with `Try` and merging results into HTTP responses. Run it with `dotnet run --project src/ROP.Example`; see `ROP.Example.http` for sample requests.
 - `test/ROP.Tests` — tests for the library.

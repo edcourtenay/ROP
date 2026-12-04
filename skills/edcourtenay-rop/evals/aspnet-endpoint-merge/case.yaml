@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspnet-endpoint-merge
+expected_outcome: |
+  The endpoint shapes both tracks (Map for the DTO, MapFailure for ProblemDetails) and collapses
+  them into an IResult with Merge(Results.Ok, Results.BadRequest) — or an equivalent correct
+  EdCourtenay.ROP approach — rather than manually switching on the result or unwrapping it.
